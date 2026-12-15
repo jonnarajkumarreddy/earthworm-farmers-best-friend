@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EARTHWORM: Farmer's Best Friend</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="loading" role="status"><h1>Earthworm</h1><p>Loading…</p><i><b></b></i></div>
+<div id="rotate" hidden><h2>Turn your phone sideways</h2><p>The farm is wide. You will see much more.</p><button class="wood" id="upright">Play upright anyway</button></div>
+<canvas id="game" aria-label="A farm field seen from the side, with the worm's tunnels below"></canvas>
+
+<div id="hud" hidden>
+  <div class="top">
+    <div class="level"><b id="hLevel">1</b><span id="hSeason"></span></div>
+    <span id="lives" role="status"></span>
+    <span class="clock" id="hTime" role="timer"></span>
+    <div class="money" id="hMoney"></div>
+  </div>
+  <div id="goals" aria-label="What each plant needs"></div>
+  <div id="guidebar">
+    <p id="alert" role="alert" hidden></p>
+    <ol id="stepper"><li>1 Rain</li><li>2 Dig</li><li>3 Fill</li><li>4 Leaf</li><li>5 Feed</li><li>6 Grow</li></ol>
+    <p id="coach" role="status"></p>
+  </div>
+  <div class="bottom">
+    <div class="belly"><span>BELLY</span><span id="belly"></span></div>
+    <div class="pad">
+      <button class="orb switch" id="roleBtn"></button>
+      <span class="pad" id="wormActs">
+        <button class="orb" id="closeBtn"></button>
+        <button class="orb" id="feedBtn"></button>
+      </span>
+      <span class="pad" id="farmActs" hidden></span>
+      <button class="orb gold" id="marketBtn"></button>
+      <button class="orb small" id="viewBtn"></button>
+      <button class="orb small" id="soundBtn" data-sound></button>
+      <button class="orb small" id="pauseBtn"></button>
+    </div>
+  </div>
+</div>
+
+<div id="stick" hidden aria-label="Move"><i></i></div>
+<div id="demoBar" hidden><button class="wood" id="demoNext">Next part &#8594;</button><button class="wood" id="demoStop">Stop demo</button></div>
+
+<section class="screen" id="title">
+  <div class="logo">
+    <h1>Earthworm</h1>
+    <p class="ribbon">Farmer's Best Friend</p>
+  </div>
+  <p class="note taps">Turn your phone sideways for the best view.</p>
+  <p class="tagline">One tiny worm. One poor farmer. Bring a dead field back to life.</p>
+  <button class="play" id="start">PLAY</button>
+  <div class="menu">
+    <button class="wood" id="watch">Watch demo</button>
+    <button class="wood" data-open="levels">Levels</button>
+    <button class="wood" data-open="keys">Controls</button>
+    <button class="wood" data-sound></button>
+  </div>
+</section>
+
+<section class="screen dim" id="guide" hidden>
+  <div class="board wide">
+    <h2 class="banner">How to play</h2>
+    <p class="goal-line">Bring the dead field back to life and give the family a <b>new well and home</b>. Every plant needs <b>air, water and food</b>.</p>
+    <div class="roles">
+      <div class="role">
+        <canvas data-who="worm" width="520" height="200" aria-hidden="true"></canvas>
+        <h3>You are the worm</h3>
+        <ul><li>Dig to the roots: air and rain follow you</li><li>Eat fallen leaves, then <span class="keys">press <kbd>Space</kbd></span><span class="taps">tap Feed</span> at the roots</li><li>Hold <span class="keys"><kbd>Shift</kbd></span><span class="taps">Fill soil</span> to fill your burrow</li></ul>
+      </div>
+      <div class="role">
+        <canvas data-who="farmer" width="520" height="200" aria-hidden="true"></canvas>
+        <h3>You are the farmer</h3>
+        <ul><li>Lay straw, leaves and water <span class="keys">(<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>)</span></li><li><span class="keys"><kbd>Space</kbd></span><span class="taps">Pick</span> takes a ripe crop</li><li><span class="keys"><kbd>B</kbd></span><span class="taps">Market</span> sells it</li></ul>
+      </div>
+    </div>
+    <p class="note"><span class="keys">Move with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>. Switch role with <kbd>Tab</kbd> or right click.</span><span class="taps">Move with the thumb stick. Switch role with the round button. Turn your phone sideways.</span> Beware the tractor, bird, rat and mole: one life.</p>
+    <div class="row"><button class="play slim" id="guideStart">Start game</button><button class="wood" id="guideWatch">Watch demo</button><button class="wood back">Back</button></div>
+  </div>
+</section>
+
+<section class="screen" id="story" hidden>
+  <canvas id="storyFilm" width="1280" height="720" aria-hidden="true"></canvas>
+  <p id="storyLine" aria-live="polite"></p>
+  <button class="wood" id="storySkip">Skip</button>
+</section>
+
+<section class="screen dim" id="levels" hidden>
+  <div class="board wide">
+    <h2 class="banner">Levels</h2>
+    <div id="levelList" class="map"></div>
+    <button class="wood back">Back</button>
+  </div>
+</section>
+
+<section class="screen dim" id="keys" hidden>
+  <div class="board wide">
+    <h2 class="banner">Controls</h2>
+    <p class="note" id="keyNote">Click a key, then press the new one.</p>
+    <dl id="keyList"></dl>
+    <p class="note">Mouse: hold left button to move, right click to switch worm and farmer.</p>
+    <div class="row"><button class="wood" id="keyReset">Usual keys</button><button class="wood back">Back</button></div>
+  </div>
+</section>
+
+<section class="screen dim" id="market" hidden>
+  <div class="board wide">
+    <h2 class="banner">Village Market</h2>
+    <p class="purse" id="marketPurse"></p>
+    <div class="stalls">
+      <div><h3>Sell</h3><div id="sellList"></div></div>
+      <div><h3>Buy</h3><div id="buyList"></div></div>
+    </div>
+    <button class="play slim" id="marketClose">Back to the field</button>
+  </div>
+</section>
+
+<section class="screen dim" id="brief" hidden>
+  <div class="board">
+    <h2 class="banner" id="briefCrop"></h2>
+    <p class="note" id="briefSeason"></p>
+    <p id="briefText"></p>
+    <ol class="howto" id="howto">
+      <li><canvas aria-hidden="true"></canvas><b>No worm:</b> a small crop.</li>
+      <li><canvas aria-hidden="true"></canvas><b>Dig:</b> air for the roots.</li>
+      <li><canvas aria-hidden="true"></canvas><b>Dig:</b> rain reaches them.</li>
+      <li><canvas aria-hidden="true"></canvas><b>Feed:</b> leaves become food.</li>
+    </ol>
+    <p class="chips" id="briefPrice"></p>
+    <button class="play slim" id="begin">Sow the seeds</button>
+  </div>
+</section>
+
+<section class="screen dim" id="harvest" hidden>
+  <div id="coins" aria-hidden="true"></div>
+  <div class="board wide">
+    <h2 class="banner">Harvest!</h2>
+    <div id="bigStars"></div>
+    <div class="stalls">
+      <div>
+        <div id="compare">
+          <p>Without you<b id="alone"></b></p>
+          <p class="you">With you<b id="helped"></b></p>
+        </div>
+        <p class="stamp" id="boost"></p>
+        <p class="note" id="work"></p>
+        <table><tbody id="ledger"></tbody>
+          <tfoot><tr><th scope="row">This season</th><td></td><td id="harvestTotal"></td></tr></tfoot></table>
+        <p class="note" id="colony"></p>
+        <p class="fact"><b>True fact</b> <span id="fact"></span></p>
+        <button class="play slim" id="next" hidden>See the farm</button>
+      </div>
+      <div id="shop">
+        <h3>Upgrade one thing</h3>
+        <p class="note" id="purse"></p>
+        <div id="items"></div>
+        <button class="wood" id="skip">Keep saving</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="ending" hidden>
+  <div class="board">
+    <h2 class="banner" id="endTitle"></h2>
+    <p id="endText"></p>
+    <p class="note" id="endStats"></p>
+    <button class="play slim" id="again">Farm again</button>
+  </div>
+</section>
+
+<section class="screen dim" id="lost" hidden>
+  <div class="board">
+    <h2 class="banner">Caught!</h2>
+    <p id="lostWhy"></p>
+    <p class="note">Watch for the warnings, stay deep when the tractor comes and fill burrows behind you.</p>
+    <button class="play slim" id="retry">Try again</button>
+    <button class="wood" id="quit">Main menu</button>
+  </div>
+</section>
+
+<section class="screen dim" id="pause" hidden>
+  <div class="board">
+    <h2 class="banner">Paused</h2>
+    <button class="play slim" id="resume">Resume</button>
+    <button class="wood" data-open="keys">Controls</button>
+    <button class="wood" id="restart">Restart level</button>
+    <button class="wood" data-sound></button>
+    <button class="wood" id="home">Main menu</button>
+  </div>
+</section>
+
+<script src="game.js"></script>
+<script src="art.js"></script>
+<script src="paint.js"></script>
+<script src="sound.js"></script>
+<script src="ui.js"></script>
+<script src="touch.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
